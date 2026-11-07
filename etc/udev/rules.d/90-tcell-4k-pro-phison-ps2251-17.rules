@@ -8,3 +8,44 @@
 #
 # workaround via https://askubuntu.com/a/1567042
 ACTION=="add|change", ATTRS{idVendor}=="13fe", ATTRS{idProduct}=="6500", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ATTR{../../scsi_disk/*/provisioning_mode}="unmap"
+
+# https://github.com/smartmontools/smartmontools/blob/5240112a457d9d09e544efeb34cd81e876ed3443/drivedb/drivedb.h
+#
+# ```eBPF
+# /* Only the initial fields of Linux's sg_io_hdr */
+# struct sg_io_hdr_prefix {
+#     int interface_id;
+#     int dxfer_direction;
+#     unsigned char cmd_len;
+#     unsigned char mx_sb_len;
+#     unsigned short iovec_count;
+#     unsigned int dxfer_len;
+#     void *dxferp;
+#     unsigned char *cmdp;
+# };
+#
+# tracepoint:syscalls:sys_enter_ioctl
+# /args->cmd == 0x2285/
+# {
+#     $hdr = uptr((struct sg_io_hdr_prefix *)args->arg);
+#
+#     /* 'S' identifies the classic SG_IO interface */
+#     if ($hdr->interface_id == 83 && $hdr->cmd_len == 16) {
+#         $cdb = uptr($hdr->cmdp);
+#
+#         if (*$cdb == 0xe6) {
+#             printf("E6: PID=%d COMM=%s FD=%d CDB=%rh\n",
+#                    pid, comm, args->fd, buf($cdb, 16));
+#         }
+#     }
+# }
+# ```
+#
+# E6: PID=7054 COMM=smartctl FD=3 CDB=e6 02 00 01 00 00 00 0f 00 00 00 00 00 00 00 00
+#
+# It seems the e6 CDB aiming at sntasmedia is offending the tcell pro phison ps2251-17
+#
+# masking `udisks2` supresses the automatic smartctl query
+#
+# let's try not do that... except we also have /etc/smart_drivedb.h
+# ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ATTRS{idVendor}=="13fe", ATTRS{idProduct}=="6500", ENV{ID_ATA_SMART_ACCESS}="none"
