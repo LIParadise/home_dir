@@ -67,8 +67,8 @@
 #let diag = $op("diag")$
 
 #let ind = $bb(1)$
-#let lr = $op("LR")$
-#let llr = $op("LLR")$
+#let plr = $op("LR")$
+#let pllr = $op("LLR")$
 #let lrt = $"LRT"$
 #let pr = $op("Pr")$
 #let given = $mid(|)$
