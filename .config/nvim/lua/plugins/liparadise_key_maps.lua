@@ -84,6 +84,25 @@ function key_maps (client, bufnr)
     vim.keymap.set('n', '<leader>qf', vim.lsp.buf.code_action)
     vim.keymap.set('n', '<C-s>', vim.lsp.buf.signature_help, opts)
     vim.keymap.set(
+        "n",
+        "<C-k>",
+        function()
+            for _, ns in pairs(vim.diagnostic.get_namespaces()) do
+                local group = ns.user_data.virt_lines_augroup
+                if group then
+                    vim.api.nvim_exec_autocmds("CursorHold", {
+                        group = group,
+                        buffer = vim.api.nvim_get_current_buf(),
+                        modeline = false,
+                    })
+                else
+                    print("`user_data.virt_lines_augroup` not found: neovim/issues/39949 ?")
+                end
+            end
+        end,
+        { desc = "nvim 0.13 https://github.com/neovim/neovim/issues/39949 Show current-line diagnostics" }
+    )
+    vim.keymap.set(
         'n',
         '<leader>d',
         function()
