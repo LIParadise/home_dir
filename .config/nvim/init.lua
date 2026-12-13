@@ -13,6 +13,7 @@ nvim_set_keymap('n', '<leader>r', ':LspRestart<CR>', opts)
 nvim_set_keymap('n', '<C-Up>', '', opts)
 nvim_set_keymap('n', '<C-Down>', '', opts)
 nvim_set_keymap('i', '', '<C-w>', opts)
+nvim_set_keymap('i', '<C-Del>', '<C-o>de', opts)
 nvim_set_keymap('c', '', '<C-w>', opts)
 nvim_set_keymap('n', 'Q', ':tabc<CR>', opts)
 nvim_set_keymap('n', '<leader>%"', [[:redir @" | echon getreg('%') | redir END<CR>]], opts)
@@ -56,6 +57,7 @@ vim.pack.add({
     'https://github.com/nvim-treesitter/nvim-treesitter',
     'https://github.com/lukas-reineke/indent-blankline.nvim',
     'https://github.com/neanias/everforest-nvim',
+    'https://github.com/rebelot/kanagawa.nvim',
     'https://github.com/webdevel/tabulous',
     'https://github.com/ziglang/zig.vim',
     {
